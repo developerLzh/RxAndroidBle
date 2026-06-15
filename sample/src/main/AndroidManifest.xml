@@ -5,7 +5,7 @@
 
     <application
         android:name="com.polidea.rxandroidble2.sample.SampleApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
@@ -18,7 +18,8 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <receiver android:name="com.polidea.rxandroidble2.sample.example1a_background_scanning.ScanReceiver"/>
+        <receiver android:name="com.polidea.rxandroidble2.sample.example1a_background_scanning.ScanReceiver"
+            android:exported="false"/>
         <activity
             android:name="com.polidea.rxandroidble2.sample.example1a_background_scanning.BackgroundScanActivity"
             android:label="@string/title_example1">
@@ -37,6 +38,7 @@
             android:label="@string/title_example4"/>
         <activity android:name="com.polidea.rxandroidble2.sample.DeviceActivity"/>
 
-        <service android:name=".DeviceService"/>
+        <service android:name=".DeviceService"
+            android:exported="false"/>
     </application>
 </manifest>
