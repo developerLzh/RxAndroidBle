@@ -17,7 +17,7 @@ class ScanReceiver : BroadcastReceiver() {
     companion object {
         fun newPendingIntent(context: Context): PendingIntent =
             Intent(context, ScanReceiver::class.java).let {
-                PendingIntent.getBroadcast(context, SCAN_REQUEST_CODE, it, 0)
+                PendingIntent.getBroadcast(context, SCAN_REQUEST_CODE, it, PendingIntent.FLAG_IMMUTABLE)
             }
     }
 

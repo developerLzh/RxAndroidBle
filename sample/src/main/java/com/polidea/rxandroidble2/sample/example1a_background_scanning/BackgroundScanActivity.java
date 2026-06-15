@@ -35,7 +35,7 @@ public class BackgroundScanActivity extends AppCompatActivity {
         ButterKnife.bind(this);
         rxBleClient = SampleApplication.getRxBleClient(this);
         callbackIntent = PendingIntent.getBroadcast(this, SCAN_REQUEST_CODE,
-                new Intent(this, ScanReceiver.class), 0);
+                new Intent(this, ScanReceiver.class), PendingIntent.FLAG_IMMUTABLE);
     }
 
     @OnClick(R.id.scan_start_btn)
@@ -58,7 +58,7 @@ public class BackgroundScanActivity extends AppCompatActivity {
                                 .setCallbackType(ScanSettings.CALLBACK_TYPE_ALL_MATCHES)
                                 .build(),
                         new ScanFilter.Builder()
-                                .setDeviceAddress("5C:31:3E:BF:F7:34")
+                                // .setDeviceAddress("XX:XX:XX:XX:XX:XX")
                                 // add custom filters if needed
                                 .build()
                 );

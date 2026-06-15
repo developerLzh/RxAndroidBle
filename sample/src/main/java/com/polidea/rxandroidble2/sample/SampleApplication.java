@@ -29,9 +29,9 @@ public class SampleApplication extends Application {
         rxBleClient = RxBleClient.create(this);
         RxBleClient.updateLogOptions(new LogOptions.Builder()
                 .setLogLevel(LogConstants.INFO)
-                .setMacAddressLogSetting(LogConstants.MAC_ADDRESS_FULL)
+                .setMacAddressLogSetting(LogConstants.MAC_ADDRESS_TRUNCATED)
                 .setUuidsLogSetting(LogConstants.UUIDS_FULL)
-                .setShouldLogAttributeValues(true)
+                .setShouldLogAttributeValues(false)
                 .build()
         );
         RxJavaPlugins.setErrorHandler(throwable -> {

@@ -5,7 +5,7 @@
 
     <application
         android:name=".SampleApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:fullBackupContent="@xml/backup_descriptor"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -28,7 +28,8 @@
             android:name=".example1a_background_scanning.BackgroundScanActivity"
             android:label="@string/title_example1" />
 
-        <receiver android:name=".example1a_background_scanning.ScanReceiver" />
+        <receiver android:name=".example1a_background_scanning.ScanReceiver"
+            android:exported="false" />
 
         <activity
             android:name=".example2_connection.ConnectionExampleActivity"
