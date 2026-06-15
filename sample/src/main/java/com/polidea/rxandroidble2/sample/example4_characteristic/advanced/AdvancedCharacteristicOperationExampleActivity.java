@@ -6,7 +6,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
-import com.google.android.material.snackbar.Snackbar;
+import com.polidea.rxandroidble2.sample.util.SnackbarUtil;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -178,7 +178,7 @@ public class AdvancedCharacteristicOperationExampleActivity extends AppCompatAct
     }
 
     private void showNotification(String text) {
-        Snackbar.make(findViewById(R.id.main), text, Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, R.id.main, text);
     }
 
     private void handleEvent(PresenterEvent presenterEvent) {

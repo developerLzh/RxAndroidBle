@@ -1,16 +1,13 @@
 package com.polidea.rxandroidble2.sample.example5_rssi_periodic;
 
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
-import com.google.android.material.snackbar.Snackbar;
 import android.widget.Button;
 import android.widget.TextView;
 
 import com.polidea.rxandroidble2.RxBleConnection;
-import com.polidea.rxandroidble2.RxBleDevice;
-import com.polidea.rxandroidble2.sample.DeviceActivity;
 import com.polidea.rxandroidble2.sample.R;
-import com.polidea.rxandroidble2.sample.SampleApplication;
+import com.polidea.rxandroidble2.sample.util.BaseConnectionActivity;
+import com.polidea.rxandroidble2.sample.util.SnackbarUtil;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -21,7 +18,7 @@ import io.reactivex.disposables.Disposable;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 
-public class RssiPeriodicExampleActivity extends AppCompatActivity {
+public class RssiPeriodicExampleActivity extends BaseConnectionActivity {
 
     @BindView(R.id.connection_state)
     TextView connectionStateView;
@@ -29,15 +26,13 @@ public class RssiPeriodicExampleActivity extends AppCompatActivity {
     TextView rssiView;
     @BindView(R.id.connect_toggle)
     Button connectButton;
-    private RxBleDevice bleDevice;
     private Disposable connectionDisposable;
-    private Disposable stateDisposable;
 
     @OnClick(R.id.connect_toggle)
     public void onConnectToggleClick() {
 
         if (isConnected()) {
-            triggerDisconnect();
+            triggerDisconnect(connectionDisposable);
         } else {
             connectionDisposable = bleDevice.establishConnection(false)
                     .doFinally(this::clearSubscription)
@@ -57,23 +52,12 @@ public class RssiPeriodicExampleActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_example5);
         ButterKnife.bind(this);
-        String macAddress = getIntent().getStringExtra(DeviceActivity.EXTRA_MAC_ADDRESS);
-        setTitle(getString(R.string.mac_address, macAddress));
-        bleDevice = SampleApplication.getRxBleClient(this).getBleDevice(macAddress);
-
-        // How to listen for connection state changes
-        stateDisposable = bleDevice.observeConnectionStateChanges()
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::onConnectionStateChange);
-    }
-
-    private boolean isConnected() {
-        return bleDevice.getConnectionState() == RxBleConnection.RxBleConnectionState.CONNECTED;
+        setTitle(getString(R.string.mac_address, getMacAddress()));
+        observeConnectionState(this::onConnectionStateChange);
     }
 
     private void onConnectionFailure(Throwable throwable) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(android.R.id.content), "Connection error: " + throwable, Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showConnectionError(this, android.R.id.content, throwable);
     }
 
     private void onConnectionStateChange(RxBleConnection.RxBleConnectionState newState) {
@@ -86,13 +70,6 @@ public class RssiPeriodicExampleActivity extends AppCompatActivity {
         updateUI();
     }
 
-    private void triggerDisconnect() {
-
-        if (connectionDisposable != null) {
-            connectionDisposable.dispose();
-        }
-    }
-
     private void updateUI() {
         final boolean connected = isConnected();
         connectButton.setText(connected ? R.string.disconnect : R.string.connect);
@@ -101,16 +78,6 @@ public class RssiPeriodicExampleActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-
-        triggerDisconnect();
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-
-        if (stateDisposable != null) {
-            stateDisposable.dispose();
-        }
+        triggerDisconnect(connectionDisposable);
     }
 }

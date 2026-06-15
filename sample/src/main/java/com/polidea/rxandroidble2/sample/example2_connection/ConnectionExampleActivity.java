@@ -2,18 +2,15 @@ package com.polidea.rxandroidble2.sample.example2_connection;
 
 import android.annotation.TargetApi;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
-import com.google.android.material.snackbar.Snackbar;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
 import com.polidea.rxandroidble2.RxBleConnection;
-import com.polidea.rxandroidble2.RxBleDevice;
-import com.polidea.rxandroidble2.sample.DeviceActivity;
 import com.polidea.rxandroidble2.sample.R;
-import com.polidea.rxandroidble2.sample.SampleApplication;
+import com.polidea.rxandroidble2.sample.util.BaseConnectionActivity;
+import com.polidea.rxandroidble2.sample.util.SnackbarUtil;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -22,7 +19,7 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
-public class ConnectionExampleActivity extends AppCompatActivity {
+public class ConnectionExampleActivity extends BaseConnectionActivity {
 
     @BindView(R.id.connection_state)
     TextView connectionStateView;
@@ -34,15 +31,13 @@ public class ConnectionExampleActivity extends AppCompatActivity {
     Button setMtuButton;
     @BindView(R.id.autoconnect)
     SwitchCompat autoConnectToggleSwitch;
-    private RxBleDevice bleDevice;
     private Disposable connectionDisposable;
     private final CompositeDisposable mtuDisposable = new CompositeDisposable();
-    private Disposable stateDisposable;
 
     @OnClick(R.id.connect_toggle)
     public void onConnectToggleClick() {
         if (isConnected()) {
-            triggerDisconnect();
+            triggerDisconnect(connectionDisposable);
         } else {
             connectionDisposable = bleDevice.establishConnection(autoConnectToggleSwitch.isChecked())
                     .observeOn(AndroidSchedulers.mainThread())
@@ -68,29 +63,17 @@ public class ConnectionExampleActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_example2);
         ButterKnife.bind(this);
-        String macAddress = getIntent().getStringExtra(DeviceActivity.EXTRA_MAC_ADDRESS);
-        setTitle(getString(R.string.mac_address, macAddress));
-        bleDevice = SampleApplication.getRxBleClient(this).getBleDevice(macAddress);
-        // How to listen for connection state changes
-        // Note: it is meant for UI updates only — one should not observeConnectionStateChanges() with BLE connection logic
-        stateDisposable = bleDevice.observeConnectionStateChanges()
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::onConnectionStateChange);
-    }
-
-    private boolean isConnected() {
-        return bleDevice.getConnectionState() == RxBleConnection.RxBleConnectionState.CONNECTED;
+        setTitle(getString(R.string.mac_address, getMacAddress()));
+        observeConnectionState(this::onConnectionStateChange);
     }
 
     private void onConnectionFailure(Throwable throwable) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(android.R.id.content), "Connection error: " + throwable, Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showConnectionError(this, android.R.id.content, throwable);
     }
 
     @SuppressWarnings("unused")
     private void onConnectionReceived(RxBleConnection connection) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(android.R.id.content), "Connection received", Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, android.R.id.content, "Connection received");
     }
 
     private void onConnectionStateChange(RxBleConnection.RxBleConnectionState newState) {
@@ -99,20 +82,12 @@ public class ConnectionExampleActivity extends AppCompatActivity {
     }
 
     private void onMtuReceived(Integer mtu) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(android.R.id.content), "MTU received: " + mtu, Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, android.R.id.content, "MTU received: " + mtu);
     }
 
     private void dispose() {
         connectionDisposable = null;
         updateUI();
-    }
-
-    private void triggerDisconnect() {
-
-        if (connectionDisposable != null) {
-            connectionDisposable.dispose();
-        }
     }
 
     private void updateUI() {
@@ -124,17 +99,7 @@ public class ConnectionExampleActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-
-        triggerDisconnect();
+        triggerDisconnect(connectionDisposable);
         mtuDisposable.clear();
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-
-        if (stateDisposable != null) {
-            stateDisposable.dispose();
-        }
     }
 }

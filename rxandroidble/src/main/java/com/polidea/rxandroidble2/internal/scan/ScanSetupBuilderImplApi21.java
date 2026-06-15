@@ -14,12 +14,7 @@ import bleshadow.javax.inject.Inject;
 import io.reactivex.ObservableTransformer;
 
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-public class ScanSetupBuilderImplApi21 implements ScanSetupBuilder {
-
-    private final RxBleAdapterWrapper rxBleAdapterWrapper;
-    private final InternalScanResultCreator internalScanResultCreator;
-    private final ScanSettingsEmulator scanSettingsEmulator;
-    private final AndroidScanObjectsConverter androidScanObjectsConverter;
+public class ScanSetupBuilderImplApi21 extends BaseScanSetupBuilderImplApi21 {
 
     @Inject
     ScanSetupBuilderImplApi21(
@@ -28,10 +23,7 @@ public class ScanSetupBuilderImplApi21 implements ScanSetupBuilder {
             ScanSettingsEmulator scanSettingsEmulator,
             AndroidScanObjectsConverter androidScanObjectsConverter
     ) {
-        this.rxBleAdapterWrapper = rxBleAdapterWrapper;
-        this.internalScanResultCreator = internalScanResultCreator;
-        this.scanSettingsEmulator = scanSettingsEmulator;
-        this.androidScanObjectsConverter = androidScanObjectsConverter;
+        super(rxBleAdapterWrapper, internalScanResultCreator, scanSettingsEmulator, androidScanObjectsConverter);
     }
 
     @RequiresApi(21 /* Build.VERSION_CODES.LOLLIPOP */)

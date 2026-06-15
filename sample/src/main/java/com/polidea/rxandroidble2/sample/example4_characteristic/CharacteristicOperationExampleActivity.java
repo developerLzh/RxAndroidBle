@@ -4,19 +4,17 @@ import android.bluetooth.BluetoothGattCharacteristic;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
-import com.google.android.material.snackbar.Snackbar;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.TextView;
 
 import com.jakewharton.rx.ReplayingShare;
 import com.polidea.rxandroidble2.RxBleConnection;
-import com.polidea.rxandroidble2.RxBleDevice;
 import com.polidea.rxandroidble2.sample.DeviceActivity;
 import com.polidea.rxandroidble2.sample.R;
-import com.polidea.rxandroidble2.sample.SampleApplication;
+import com.polidea.rxandroidble2.sample.util.BaseConnectionActivity;
 import com.polidea.rxandroidble2.sample.util.HexString;
+import com.polidea.rxandroidble2.sample.util.SnackbarUtil;
 
 import java.util.UUID;
 
@@ -29,7 +27,7 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.subjects.PublishSubject;
 
-public class CharacteristicOperationExampleActivity extends AppCompatActivity {
+public class CharacteristicOperationExampleActivity extends BaseConnectionActivity {
 
     public static final String EXTRA_CHARACTERISTIC_UUID = "extra_uuid";
     @BindView(R.id.connect)
@@ -49,7 +47,6 @@ public class CharacteristicOperationExampleActivity extends AppCompatActivity {
     private UUID characteristicUuid;
     private PublishSubject<Boolean> disconnectTriggerSubject = PublishSubject.create();
     private Observable<RxBleConnection> connectionObservable;
-    private RxBleDevice bleDevice;
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
 
     public static Intent startActivityIntent(Context context, String peripheralMacAddress, UUID characteristicUuid) {
@@ -64,12 +61,10 @@ public class CharacteristicOperationExampleActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_example4);
         ButterKnife.bind(this);
-        String macAddress = getIntent().getStringExtra(DeviceActivity.EXTRA_MAC_ADDRESS);
         characteristicUuid = (UUID) getIntent().getSerializableExtra(EXTRA_CHARACTERISTIC_UUID);
-        bleDevice = SampleApplication.getRxBleClient(this).getBleDevice(macAddress);
         connectionObservable = prepareConnectionObservable();
         //noinspection ConstantConditions
-        getSupportActionBar().setSubtitle(getString(R.string.mac_address, macAddress));
+        getSupportActionBar().setSubtitle(getString(R.string.mac_address, getMacAddress()));
     }
 
     private Observable<RxBleConnection> prepareConnectionObservable() {
@@ -153,13 +148,8 @@ public class CharacteristicOperationExampleActivity extends AppCompatActivity {
         }
     }
 
-    private boolean isConnected() {
-        return bleDevice.getConnectionState() == RxBleConnection.RxBleConnectionState.CONNECTED;
-    }
-
     private void onConnectionFailure(Throwable throwable) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(R.id.main), "Connection error: " + throwable, Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showConnectionError(this, R.id.main, throwable);
         updateUI(null);
     }
 
@@ -168,33 +158,27 @@ public class CharacteristicOperationExampleActivity extends AppCompatActivity {
     }
 
     private void onReadFailure(Throwable throwable) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(R.id.main), "Read error: " + throwable, Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, R.id.main, "Read error: " + throwable);
     }
 
     private void onWriteSuccess() {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(R.id.main), "Write success", Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, R.id.main, "Write success");
     }
 
     private void onWriteFailure(Throwable throwable) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(R.id.main), "Write error: " + throwable, Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, R.id.main, "Write error: " + throwable);
     }
 
     private void onNotificationReceived(byte[] bytes) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(R.id.main), "Change: " + HexString.bytesToHex(bytes), Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, R.id.main, "Change: " + HexString.bytesToHex(bytes));
     }
 
     private void onNotificationSetupFailure(Throwable throwable) {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(R.id.main), "Notifications error: " + throwable, Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, R.id.main, "Notifications error: " + throwable);
     }
 
     private void notificationHasBeenSetUp() {
-        //noinspection ConstantConditions
-        Snackbar.make(findViewById(R.id.main), "Notifications has been set up", Snackbar.LENGTH_SHORT).show();
+        SnackbarUtil.showShort(this, R.id.main, "Notifications has been set up");
     }
 
     private void triggerDisconnect() {
