@@ -3,6 +3,7 @@ package com.polidea.rxandroidble2.internal.connection;
 
 import com.polidea.rxandroidble2.exceptions.BleGattException;
 import com.polidea.rxandroidble2.exceptions.BleGattOperationType;
+import com.polidea.rxandroidble2.internal.RxBleLog;
 
 import bleshadow.javax.inject.Inject;
 import bleshadow.javax.inject.Named;
@@ -10,7 +11,6 @@ import io.reactivex.Observable;
 import io.reactivex.disposables.SerialDisposable;
 import io.reactivex.functions.Consumer;
 import io.reactivex.functions.Predicate;
-import io.reactivex.internal.functions.Functions;
 
 @ConnectionScope
 class MtuWatcher implements ConnectionSubscriptionWatcher, MtuProvider, Consumer<Integer> {
@@ -43,8 +43,12 @@ class MtuWatcher implements ConnectionSubscriptionWatcher, MtuProvider, Consumer
     @Override
     public void onConnectionSubscribed() {
         serialSubscription.set(mtuObservable.subscribe(this,
-                // ignoring error, it is expected when the connection is lost.
-                Functions.emptyConsumer()));
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable throwable) {
+                        RxBleLog.w(throwable, "Error while monitoring MTU changes — connection may have been lost");
+                    }
+                }));
     }
 
     @Override

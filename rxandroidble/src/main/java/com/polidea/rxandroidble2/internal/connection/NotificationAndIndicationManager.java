@@ -11,6 +11,7 @@ import com.polidea.rxandroidble2.ClientComponent;
 import com.polidea.rxandroidble2.NotificationSetupMode;
 import com.polidea.rxandroidble2.exceptions.BleCannotSetCharacteristicNotificationException;
 import com.polidea.rxandroidble2.exceptions.BleConflictingNotificationAlreadySetException;
+import com.polidea.rxandroidble2.internal.RxBleLog;
 import com.polidea.rxandroidble2.internal.util.ActiveCharacteristicNotification;
 import com.polidea.rxandroidble2.internal.util.CharacteristicChangedEvent;
 import com.polidea.rxandroidble2.internal.util.CharacteristicNotificationId;
@@ -32,6 +33,7 @@ import io.reactivex.Observable;
 import io.reactivex.ObservableSource;
 import io.reactivex.ObservableTransformer;
 import io.reactivex.functions.Action;
+import io.reactivex.functions.Consumer;
 import io.reactivex.functions.Function;
 import io.reactivex.functions.Predicate;
 import io.reactivex.internal.functions.Functions;
@@ -118,7 +120,14 @@ class NotificationAndIndicationManager {
                                             .compose(teardownModeTransformer(descriptorWriter, characteristic, configDisable, setupMode))
                                             .subscribe(
                                                     Functions.EMPTY_ACTION,
-                                                    Functions.emptyConsumer()
+                                                    new Consumer<Throwable>() {
+                                                        @Override
+                                                        public void accept(Throwable throwable) {
+                                                            RxBleLog.w(throwable,
+                                                                    "Error while teardown of notification for characteristic %s",
+                                                                    characteristic.getUuid());
+                                                        }
+                                                    }
                                             );
                                 }
                             })
