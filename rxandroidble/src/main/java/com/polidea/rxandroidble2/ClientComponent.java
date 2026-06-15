@@ -275,6 +275,7 @@ public interface ClientComponent {
             try {
                 return context.getPackageManager().getApplicationInfo(context.getPackageName(), 0).targetSdkVersion;
             } catch (Throwable catchThemAll) {
+                RxBleLog.w(catchThemAll, "Could not retrieve target SDK version, defaulting to Integer.MAX_VALUE");
                 return Integer.MAX_VALUE;
             }
         }

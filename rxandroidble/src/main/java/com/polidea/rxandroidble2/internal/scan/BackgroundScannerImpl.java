@@ -46,7 +46,7 @@ public class BackgroundScannerImpl implements BackgroundScanner {
     public void scanBleDeviceInBackground(@NonNull PendingIntent callbackIntent, ScanSettings scanSettings, ScanFilter... scanFilters) {
         if (Build.VERSION.SDK_INT < 26 /* Build.VERSION_CODES.O */) {
             RxBleLog.w("PendingIntent based scanning is available for Android O and higher only.");
-            return;
+            throw new BleScanException(BleScanException.SCAN_FAILED_FEATURE_UNSUPPORTED);
         }
         if (!rxBleAdapterWrapper.isBluetoothEnabled()) {
             RxBleLog.w("PendingIntent based scanning is available only when Bluetooth is ON.");
@@ -70,10 +70,10 @@ public class BackgroundScannerImpl implements BackgroundScanner {
     public void stopBackgroundBleScan(@NonNull PendingIntent callbackIntent) {
         if (Build.VERSION.SDK_INT < 26 /* Build.VERSION_CODES.O */) {
             RxBleLog.w("PendingIntent based scanning is available for Android O and higher only.");
-            return;
+            throw new IllegalStateException("PendingIntent based scanning requires Android O (API 26) or higher");
         }
         if (!rxBleAdapterWrapper.isBluetoothEnabled()) {
-            RxBleLog.w("PendingIntent based scanning is available only when Bluetooth is ON.");
+            RxBleLog.w("Cannot stop background scan — Bluetooth is disabled. The scan may have already been stopped by the system.");
             return;
         }
 
@@ -85,18 +85,21 @@ public class BackgroundScannerImpl implements BackgroundScanner {
     public List<ScanResult> onScanResultReceived(@NonNull Intent intent) {
         final int callbackType = intent.getIntExtra(BluetoothLeScanner.EXTRA_CALLBACK_TYPE, -1);
         final int errorCode = intent.getIntExtra(BluetoothLeScanner.EXTRA_ERROR_CODE, NO_ERROR);
+
+        if (errorCode != NO_ERROR) {
+            throw new BleScanException(errorCode);
+        }
+
         final List<android.bluetooth.le.ScanResult> nativeScanResults = extractScanResults(intent);
         ArrayList<ScanResult> scanResults = new ArrayList<>();
 
-        if (errorCode == NO_ERROR) {
+        if (nativeScanResults != null) {
             for (android.bluetooth.le.ScanResult result : nativeScanResults) {
                 scanResults.add(convertScanResultToRxAndroidBLEModel(callbackType, result));
             }
-
-            return scanResults;
-        } else {
-            throw new BleScanException(errorCode);
         }
+
+        return scanResults;
     }
 
     @SuppressWarnings("unchecked")

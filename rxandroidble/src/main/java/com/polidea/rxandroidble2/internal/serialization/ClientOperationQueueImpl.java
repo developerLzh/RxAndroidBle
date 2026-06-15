@@ -49,6 +49,7 @@ public class ClientOperationQueueImpl implements ClientOperationQueue {
                         logOperationFinished(operation, startedAtTime, System.currentTimeMillis());
                     } catch (InterruptedException e) {
                         RxBleLog.e(e, "Error while processing client operation queue");
+                        Thread.currentThread().interrupt();
                     }
                 }
             }

@@ -17,6 +17,8 @@ class QueueSemaphore implements QueueReleaseInterface, QueueAwaitReleaseInterfac
                 if (!isReleased.get()) {
                     RxBleLog.w(e, "Queue's awaitRelease() has been interrupted abruptly "
                             + "while it wasn't released by the release() method.");
+                    Thread.currentThread().interrupt();
+                    throw e;
                 }
             }
         }

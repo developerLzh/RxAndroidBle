@@ -80,6 +80,7 @@ public class ConnectionOperationQueueImpl implements ConnectionOperationQueue, C
                             }
                         }
                         RxBleLog.e(e, "Error while processing connection operation queue");
+                        Thread.currentThread().interrupt();
                     }
                 }
 
@@ -140,7 +141,7 @@ public class ConnectionOperationQueueImpl implements ConnectionOperationQueue, C
                 .subscribeWith(new DisposableObserver<BleException>() {
                     @Override
                     public void onComplete() {
-
+                        // disconnection router completed without emitting a value — no action needed
                     }
 
                     @Override
@@ -150,7 +151,14 @@ public class ConnectionOperationQueueImpl implements ConnectionOperationQueue, C
 
                     @Override
                     public void onError(Throwable throwable) {
-
+                        RxBleLog.e(throwable, "Error while observing disconnection (%s)",
+                                commonMacMessage(deviceMacAddress));
+                        if (throwable instanceof BleException) {
+                            terminate((BleException) throwable);
+                        } else {
+                            terminate(new BleDisconnectedException(
+                                    throwable, deviceMacAddress, BleDisconnectedException.UNKNOWN_STATUS));
+                        }
                     }
                 });
     }

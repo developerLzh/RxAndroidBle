@@ -1,10 +1,12 @@
 package com.polidea.rxandroidble2.internal.connection;
 
+import com.polidea.rxandroidble2.internal.RxBleLog;
 import com.polidea.rxandroidble2.internal.operations.DisconnectOperation;
 import com.polidea.rxandroidble2.internal.serialization.ClientOperationQueue;
 
 import bleshadow.javax.inject.Inject;
 
+import io.reactivex.functions.Consumer;
 import io.reactivex.internal.functions.Functions;
 
 @ConnectionScope
@@ -30,7 +32,12 @@ class DisconnectAction implements ConnectionSubscriptionWatcher {
                 .queue(operationDisconnect)
                 .subscribe(
                         Functions.emptyConsumer(),
-                        Functions.emptyConsumer()
+                        new Consumer<Throwable>() {
+                            @Override
+                            public void accept(Throwable throwable) {
+                                RxBleLog.w(throwable, "Error while executing disconnect action");
+                            }
+                        }
                 );
     }
 }
